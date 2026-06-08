@@ -3,7 +3,7 @@
 A full-stack expense tracking web app built with Express.js, MongoDB, and vanilla HTML/CSS/JS.
 
 **Live App:** `https://expense-tracker-mongodb.netlify.app`  
-**API:** `https://expense-tracker-v2-with-database.onrender.com`
+
 
 ---
 
