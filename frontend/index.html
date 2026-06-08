@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --ink: #1a1714;
+      --ink2: #6b6560;
+      --ink3: #b0aba5;
+      --accent: #ff5c35;
+      --accent2: #ffd166;
+      --green: #06d6a0;
+      --border: #e8e3dd;
+      --radius: 16px;
+      --shadow: 0 2px 20px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--ink);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    header h1 span { color: var(--accent); }
+    .header-tag {
+      font-size: 12px;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      padding: 4px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Main layout ── */
+    main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    /* ── Summary cards ── */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .sum-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .sum-card .label { font-size: 12px; color: var(--ink2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+    .sum-card .value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; }
+    .sum-card.total .value { color: var(--accent); }
+    .sum-card.count .value { color: var(--ink); }
+    .sum-card.avg .value { color: #8b5cf6; }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .form-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-card h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12px; font-weight: 500; color: var(--ink2); text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--accent); background: #fff; }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    .btn-add {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      margin-top: 4px;
+    }
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-add:active { transform: scale(0.97); }
+    .btn-add:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Filter bar ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* ── Expense list ── */
+    .expense-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .expense-item {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: none; } }
+
+    .cat-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .expense-info { flex: 1; min-width: 0; }
+    .expense-title { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .expense-meta { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+    .expense-note { font-size: 12px; color: var(--ink3); margin-top: 2px; font-style: italic; }
+
+    .expense-amount {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .btn-delete {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: #fff0ee;
+      color: var(--accent);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .btn-delete:hover { background: var(--accent); color: #fff; transform: scale(1.1); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--ink2);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 15px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.success { background: #1a3d2f; }
+    .toast.error { background: #7f1d1d; }
+
+    /* ── Loading ── */
+    .loading { text-align: center; padding: 40px; color: var(--ink3); font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary .sum-card:last-child { grid-column: 1 / -1; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💸 <span>Spend</span>wise</h1>
+  <span class="header-tag">Student Tracker</span>
+</header>
+
+<main>
+
+  <!-- Summary -->
+  <div class="summary">
+    <div class="sum-card total">
+      <div class="label">Total Spent</div>
+      <div class="value" id="total">₹0</div>
+    </div>
+    <div class="sum-card count">
+      <div class="label">Expenses</div>
+      <div class="value" id="count">0</div>
+    </div>
+    <div class="sum-card avg">
+      <div class="label">Average</div>
+      <div class="value" id="avg">₹0</div>
+    </div>
+  </div>
+
+  <!-- Add Form -->
+  <div class="form-card">
+    <h2>Add Expense</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="title" placeholder="e.g. Chai, Uber ride…" maxlength="60"/>
+      </div>
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input type="number" id="amount" placeholder="0" min="1" step="0.01"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="category">
+          <option value="Food">🍕 Food</option>
+          <option value="Coffee">☕ Coffee</option>
+          <option value="Travel">🚗 Travel</option>
+          <option value="Shopping">🛍 Shopping</option>
+          <option value="Entertainment">🎮 Entertainment</option>
+          <option value="Other">📦 Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="date"/>
+      </div>
+      <div class="form-group full">
+        <label>Note (optional)</label>
+        <textarea id="note" placeholder="Any extra details…"></textarea>
+      </div>
+    </div>
+    <button class="btn-add" id="addBtn" onclick="addExpense()">+ Add Expense</button>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Food', this)">🍕 Food</button>
+    <button class="filter-btn" onclick="setFilter('Coffee', this)">☕ Coffee</button>
+    <button class="filter-btn" onclick="setFilter('Travel', this)">🚗 Travel</button>
+    <button class="filter-btn" onclick="setFilter('Shopping', this)">🛍 Shopping</button>
+    <button class="filter-btn" onclick="setFilter('Entertainment', this)">🎮 Entertainment</button>
+    <button class="filter-btn" onclick="setFilter('Other', this)">📦 Other</button>
+  </div>
+
+  <!-- List -->
+  <div class="expense-list" id="expenseList">
+    <div class="loading">Loading expenses…</div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = "http://localhost:5000/api/expenses";
+
+  const CATEGORY_META = {
+    Food:          { icon: "🍕", bg: "#fff3e0" },
+    Coffee:        { icon: "☕", bg: "#fce4ec" },
+    Travel:        { icon: "🚗", bg: "#e3f2fd" },
+    Shopping:      { icon: "🛍", bg: "#f3e5f5" },
+    Entertainment: { icon: "🎮", bg: "#e8f5e9" },
+    Other:         { icon: "📦", bg: "#f1f8e9" },
+  };
+
+  let allExpenses = [];
+  let activeFilter = "All";
+
+  // Set today's date as default
+  document.getElementById("date").value = new Date().toISOString().split("T")[0];
+
+  // ── Fetch all expenses ──────────────────────────────────────────────────────
+  async function fetchExpenses() {
+    try {
+      const res = await fetch(API);
+      const json = await res.json();
+      allExpenses = json.data || [];
+      renderExpenses();
+    } catch (err) {
+      document.getElementById("expenseList").innerHTML =
+        `<div class="empty-state"><div class="icon">⚠️</div><p>Could not connect to server.<br>Make sure your backend is running on port 5000.</p></div>`;
+    }
+  }
+
+  // ── Render expenses ─────────────────────────────────────────────────────────
+  function renderExpenses() {
+    const list = document.getElementById("expenseList");
+    const filtered = activeFilter === "All"
+      ? allExpenses
+      : allExpenses.filter(e => e.category === activeFilter);
+
+    // Update summary
+    const total = filtered.reduce((s, e) => s + e.amount, 0);
+    document.getElementById("total").textContent = "₹" + total.toLocaleString("en-IN", {maximumFractionDigits:2});
+    document.getElementById("count").textContent = filtered.length;
+    document.getElementById("avg").textContent = filtered.length
+      ? "₹" + (total / filtered.length).toLocaleString("en-IN", {maximumFractionDigits:2})
+      : "₹0";
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🧾</div><p>No expenses yet. Add your first one!</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(exp => {
+      const meta = CATEGORY_META[exp.category] || CATEGORY_META.Other;
+      const date = new Date(exp.date).toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+      return `
+        <div class="expense-item" id="item-${exp._id}">
+          <div class="cat-icon" style="background:${meta.bg}">${meta.icon}</div>
+          <div class="expense-info">
+            <div class="expense-title">${escHtml(exp.title)}</div>
+            <div class="expense-meta">${exp.category} · ${date}</div>
+            ${exp.note ? `<div class="expense-note">${escHtml(exp.note)}</div>` : ""}
+          </div>
+          <div class="expense-amount">₹${exp.amount.toLocaleString("en-IN")}</div>
+          <button class="btn-delete" onclick="deleteExpense('${exp._id}')" title="Delete">✕</button>
+        </div>`;
+    }).join("");
+  }
+
+  // ── Add expense ─────────────────────────────────────────────────────────────
+  async function addExpense() {
+    const title    = document.getElementById("title").value.trim();
+    const amount   = parseFloat(document.getElementById("amount").value);
+    const category = document.getElementById("category").value;
+    const note     = document.getElementById("note").value.trim();
+    const date     = document.getElementById("date").value;
+
+    if (!title) return showToast("Please enter a title", "error");
+    if (!amount || amount <= 0) return showToast("Enter a valid amount", "error");
+
+    const btn = document.getElementById("addBtn");
+    btn.disabled = true;
+    btn.textContent = "Adding…";
+
+    try {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, amount, category, note, date }),
+      });
+      if (!res.ok) throw new Error();
+      document.getElementById("title").value = "";
+      document.getElementById("amount").value = "";
+      document.getElementById("note").value = "";
+      document.getElementById("date").value = new Date().toISOString().split("T")[0];
+      showToast("Expense added!", "success");
+      fetchExpenses();
+    } catch {
+      showToast("Failed to add expense", "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "+ Add Expense";
+    }
+  }
+
+  // ── Delete expense ──────────────────────────────────────────────────────────
+  async function deleteExpense(id) {
+    const item = document.getElementById("item-" + id);
+    item.style.opacity = "0.4";
+    try {
+      const res = await fetch(`${API}/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      allExpenses = allExpenses.filter(e => e._id !== id);
+      renderExpenses();
+      showToast("Expense deleted", "success");
+    } catch {
+      item.style.opacity = "1";
+      showToast("Failed to delete", "error");
+    }
+  }
+
+  // ── Filter ──────────────────────────────────────────────────────────────────
+  function setFilter(cat, btn) {
+    activeFilter = cat;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderExpenses();
+  }
+
+  // ── Toast ───────────────────────────────────────────────────────────────────
+  function showToast(msg, type = "") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast show " + type;
+    setTimeout(() => { t.className = "toast"; }, 2800);
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  // ── Enter key submits ───────────────────────────────────────────────────────
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id !== "note") addExpense();
+  });
+
+  // ── Init ────────────────────────────────────────────────────────────────────
+  fetchExpenses();
+</script>
+</body>
+</html>
