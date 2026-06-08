@@ -10,6 +10,7 @@ app.use(cors({ origin: "*" }));
 app.use(express.json());
 
 // Connect to MongoDB
+console.log("ENV MONGO_URI:", process.env.MONGO_URI);
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/expense_tracker";
 console.log("Connecting to:", MONGO_URI);
 mongoose
